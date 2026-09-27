@@ -6,18 +6,18 @@ service cloud.firestore {
     // HELPERS
     // ──────────────────────────────────────────────────────────────────────────
 
-    // Check if the user is authenticated
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    // Get the user's active profile document (teachers takes precedence over users)
-    function teacherDoc() {
-      return get(/databases/$(database)/documents/teachers/$(request.auth.uid));
+    // Use a single get() per profile and .get(field, default) to safely handle
+    // documents where optional fields (status, isDeleted) may be absent.
+    function teacherData() {
+      return get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data;
     }
 
-    function userDoc() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    function userDocData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
     function hasTeacherDoc() {
@@ -28,27 +28,33 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/users/$(request.auth.uid));
     }
 
-    // Account must exist in Firestore and must NOT be deleted/inactive
+    // Account is active when a profile doc exists AND is not soft-deleted/inactive.
+    // Using .get(field, default) prevents rule failures when a field is missing.
     function isActiveAccount() {
       return isAuthenticated() && (
-        (hasTeacherDoc() && teacherDoc().data.isDeleted != true
-          && teacherDoc().data.status != 'deleted'
-          && teacherDoc().data.status != 'inactive') ||
-        (hasUserDoc() && userDoc().data.isDeleted != true
-          && userDoc().data.status != 'deleted'
-          && userDoc().data.status != 'inactive')
+        (hasTeacherDoc()
+          && teacherData().get('isDeleted', false) != true
+          && teacherData().get('status', 'active') != 'deleted'
+          && teacherData().get('status', 'active') != 'inactive')
+        ||
+        (hasUserDoc()
+          && userDocData().get('isDeleted', false) != true
+          && userDocData().get('status', 'active') != 'deleted'
+          && userDocData().get('status', 'active') != 'inactive')
       );
     }
 
-    // Get role — returns null if account is deleted/inactive
+    // Get role from teacher doc first, fall back to user doc.
     function getUserRole() {
       return hasTeacherDoc()
-        ? teacherDoc().data.role
-        : (hasUserDoc() ? userDoc().data.role : null);
+        ? teacherData().role
+        : (hasUserDoc() ? userDocData().role : null);
     }
 
     function isSuperAdmin() {
-      return isActiveAccount() && getUserRole() in ['Super Admin', 'super admin', 'SuperAdmin'];
+      return isActiveAccount() && getUserRole() in [
+        'Super Admin', 'super admin', 'SuperAdmin'
+      ];
     }
 
     function isAdmin() {
@@ -71,27 +77,31 @@ service cloud.firestore {
 
     // ──────────────────────────────────────────────────────────────────────────
     // USERS COLLECTION
-    // Only authenticated active accounts can read; only admins can create/update
     // ──────────────────────────────────────────────────────────────────────────
     match /users/{userId} {
-      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Single-doc read: own doc OR admin
+      allow get: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Collection query (used by pullSchoolFromFirebase): admin only
+      allow list: if isAdmin();
       allow create, update: if isAdmin() || (isAuthenticated() && request.auth.uid == userId);
       allow delete: if isSuperAdmin();
     }
 
     // ──────────────────────────────────────────────────────────────────────────
     // TEACHERS COLLECTION
-    // Active teachers can read their own doc; admins can read all
     // ──────────────────────────────────────────────────────────────────────────
     match /teachers/{teacherId} {
-      allow read: if isAuthenticated() && (request.auth.uid == teacherId || isAdmin() || isTeacher());
+      // Single-doc read: own doc OR any active teacher (needed for class context)
+      allow get: if isAuthenticated() && (request.auth.uid == teacherId || isTeacher());
+      // Collection query: admin or teacher (needed for assignments display)
+      allow list: if isAdmin() || isTeacher();
       allow create, update: if isAdmin() || (isAuthenticated() && request.auth.uid == teacherId);
       allow delete: if isAdmin();
     }
 
     // ──────────────────────────────────────────────────────────────────────────
     // STUDENTS COLLECTION
-    // Public read (for student portal admission number lookup); writes only by active staff
+    // Public read for student portal; writes by staff only
     // ──────────────────────────────────────────────────────────────────────────
     match /students/{studentId} {
       allow read: if true;

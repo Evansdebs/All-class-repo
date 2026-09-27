@@ -5,12 +5,8 @@ const fs   = require('fs');
 const path = require('path');
 const os   = require('os');
 
-const xlsxModule = fs.existsSync(path.join(__dirname, 'xlsx-lite.js')) 
-    ? require('./xlsx-lite') 
-    : require('./public/xlsx-lite');
-const openPageModule = fs.existsSync(path.join(__dirname, 'open-page.js')) 
-    ? require('./open-page') 
-    : (fs.existsSync(path.join(__dirname, 'public', 'open-page.js')) ? require('./public/open-page') : { renderOpenPage: () => '', objectsToRows: () => [] });
+const xlsxModule = require('./xlsx-lite');
+const openPageModule = require('./open-page');
 
 const { buildXlsx } = xlsxModule;
 const { renderOpenPage, objectsToRows } = openPageModule;

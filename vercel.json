@@ -1,0 +1,17 @@
+{
+  "rewrites": [
+    { "source": "/api/db", "destination": "/database.json" },
+    { "source": "/api/status", "destination": "/metadata.json" },
+    { "source": "/", "destination": "/report.html" },
+    { "source": "/teacher", "destination": "/report.html" },
+    { "source": "/report", "destination": "/report.html" },
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/student", "destination": "/student.html" },
+    { "source": "/alumni", "destination": "/alumni.html" },
+    { "source": "/excel", "destination": "/excel.html" },
+    { "source": "/timetable", "destination": "/timetable.html" },
+    { "source": "/timetables", "destination": "/timetable.html" },
+    { "source": "/files", "destination": "/sheet.html" },
+    { "source": "/files.html", "destination": "/sheet.html" }
+  ]
+}
