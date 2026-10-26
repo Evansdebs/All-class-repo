@@ -540,7 +540,8 @@ function getScoreEntry(subject, studentId) {
         String(res.studentId) === sId &&
         (String(res.subjectName || '').toLowerCase().trim() === subKey.toLowerCase() || String(res.subjectId || '').toLowerCase().trim() === subKey.toLowerCase())
     );
-    if (r && (r.classScore !== '' || r.examScore !== '')) {
+
+    if (r) {
         if (!entry || (entry.classScore === '' && entry.examScore === '')) {
             return {
                 classScore: r.classScore,
@@ -550,8 +551,10 @@ function getScoreEntry(subject, studentId) {
                 totalScore: r.totalScore,
                 grade: r.grade,
                 remark: r.remark,
-                assessments: (entry && entry.assessments) || r.assessments || {}
+                assessments: (entry && entry.assessments && Object.keys(entry.assessments).length) ? entry.assessments : (r.assessments || {})
             };
+        } else if (entry && (!entry.assessments || Object.keys(entry.assessments).length === 0) && r.assessments && Object.keys(r.assessments).length > 0) {
+            entry.assessments = Object.assign({}, r.assessments);
         }
     }
     return entry || { classScore: '', examScore: '', totalScore: '', assessments: {} };

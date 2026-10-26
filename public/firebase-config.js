@@ -1831,6 +1831,7 @@ async function syncScoresMapToResults(scoresMap, defaultYear = '2025/2026', defa
                     totalScore: entry.totalScore !== undefined ? entry.totalScore : (existing.totalScore ?? 0),
                     grade: entry.grade || existing.grade || '',
                     remark: entry.remark || existing.remark || '',
+                    assessments: entry.assessments || existing.assessments || {},
                     status: existing.status || 'Submitted',
                     locked: existing.locked !== undefined ? existing.locked : false,
                     updatedAt: new Date().toISOString()
