@@ -129,13 +129,26 @@ function classIdForName(name) {
 
 function currentTeacherRecord() {
     const email = (sessionStorage.getItem('teacherEmail') || '').toLowerCase();
-    if (!email) return null;
+    const name = (sessionStorage.getItem('teacherName') || '').toLowerCase();
+    if (!email && !name) return null;
     const teachers = loadJSON('teachers', []);
     const users = loadJSON('users', []);
     const userProfile = (typeof getCurrentUserProfile === 'function') ? getCurrentUserProfile() : null;
 
-    const t = teachers.find(t => (t.email || '').toLowerCase() === email);
-    const u = users.find(u => (u.email || '').toLowerCase() === email);
+    let t = null;
+    let u = null;
+    if (email) {
+        t = teachers.find(x => (x.email || '').toLowerCase() === email && x.status !== 'deleted' && !x.isDeleted);
+        u = users.find(x => (x.email || '').toLowerCase() === email);
+    }
+    if (!t && name) {
+        t = teachers.find(x => x.name && x.name.toLowerCase() === name && x.status !== 'deleted' && !x.isDeleted);
+        if (!u && t && t.email) {
+            u = users.find(x => (x.email || '').toLowerCase() === t.email.toLowerCase());
+        }
+    }
+
+    if (!t && !u && !userProfile) return null;
 
     const assignedClasses = (Array.isArray(t?.assignedClasses) && t.assignedClasses.length)
         ? t.assignedClasses
@@ -149,11 +162,13 @@ function currentTeacherRecord() {
         id: t?.id || u?.uid || u?.id || 'teacher',
         userId: t?.userId || u?.uid || null,
         name: t?.name || u?.displayName || u?.name || sessionStorage.getItem('teacherName') || email,
-        email: email,
+        email: email || t?.email || '',
         role: t?.role || u?.role || userProfile?.role || 'Teacher',
         status: t?.status || u?.status || 'active',
         assignedClasses: assignedClasses,
-        assignedSubjects: assignedSubjects
+        assignedSubjects: assignedSubjects,
+        signature: t?.signature || t?.teacherSignature || null,
+        classTeacherOf: t?.classTeacherOf || null
     };
 }
 
@@ -171,12 +186,29 @@ function teacherAllowedClasses() {
 
     const classes = loadJSON('classes', []);
     const assignedRefs = Array.isArray(rec.assignedClasses) ? rec.assignedClasses.map(String) : [];
+    const assignedSubRefs = Array.isArray(rec.assignedSubjects) ? rec.assignedSubjects.map(String) : [];
+    const allSubjects = adminSubjects();
+
+    // Find all class IDs/names linked to the teacher's assigned subjects
+    const subjectClassRefs = new Set();
+    if (assignedSubRefs.length > 0) {
+        allSubjects.forEach(s => {
+            if (subjectAssignedToTeacher(s, rec)) {
+                if (Array.isArray(s.classIds)) {
+                    s.classIds.forEach(cid => subjectClassRefs.add(String(cid).trim().toLowerCase()));
+                }
+            }
+        });
+    }
+
     const names = [];
 
     classes.forEach(c => {
         if (c.status === 'inactive') return;
         const cId = String(c.id);
         const cName = String(c.name || '');
+        const cIdLower = cId.toLowerCase();
+        const cNameLower = cName.toLowerCase();
 
         const isClassTeacher = String(c.classTeacherId) === String(rec.id) || (rec.userId && String(c.classTeacherId) === String(rec.userId));
         const isAssignedTeacher = Array.isArray(c.assignedTeacherIds) && (
@@ -184,9 +216,17 @@ function teacherAllowedClasses() {
             c.assignedTeacherIds.includes(String(rec.id)) ||
             (rec.userId && c.assignedTeacherIds.includes(rec.userId))
         );
-        const inAssignedClasses = assignedRefs.includes(cId) || assignedRefs.includes(cName);
+        const inAssignedClasses = assignedRefs.includes(cId) || assignedRefs.includes(cName) ||
+            assignedRefs.some(r => r.toLowerCase() === cIdLower || r.toLowerCase() === cNameLower);
 
-        if (isClassTeacher || isAssignedTeacher || inAssignedClasses) {
+        // Check if teacher teaches an assigned subject in this class
+        let teachesSubjectInClass = false;
+        if (assignedSubRefs.length > 0) {
+            teachesSubjectInClass = subjectClassRefs.has(cIdLower) || subjectClassRefs.has(cNameLower) ||
+                (Array.isArray(c.subjectIds) && c.subjectIds.some(sid => assignedSubRefs.some(asub => String(sid).toLowerCase() === asub.toLowerCase())));
+        }
+
+        if (isClassTeacher || isAssignedTeacher || inAssignedClasses || teachesSubjectInClass) {
             if (cName && all.includes(cName) && !names.includes(cName)) {
                 names.push(cName);
             }
@@ -196,6 +236,14 @@ function teacherAllowedClasses() {
     assignedRefs.forEach(ref => {
         if (all.includes(ref) && !names.includes(ref)) {
             names.push(ref);
+        }
+    });
+
+    // If teacher has assigned subjects with class names directly matching classList
+    subjectClassRefs.forEach(ref => {
+        const matchingClass = all.find(c => c.toLowerCase() === ref);
+        if (matchingClass && !names.includes(matchingClass)) {
+            names.push(matchingClass);
         }
     });
 
@@ -295,17 +343,46 @@ function teacherById(id) {
 }
 function currentTeacherRecord() {
     const email = (sessionStorage.getItem('teacherEmail') || '').toLowerCase();
-    const name = sessionStorage.getItem('teacherName') || '';
+    const name = (sessionStorage.getItem('teacherName') || '').toLowerCase();
     const teachers = loadJSON('teachers', []);
+    const users = loadJSON('users', []);
+    const userProfile = (typeof getCurrentUserProfile === 'function') ? getCurrentUserProfile() : null;
+
+    let t = null;
+    let u = null;
     if (email) {
-        const byEmail = teachers.find(t => (t.email || '').toLowerCase() === email && t.status !== 'deleted' && !t.isDeleted);
-        if (byEmail) return byEmail;
+        t = teachers.find(x => (x.email || '').toLowerCase() === email && x.status !== 'deleted' && !x.isDeleted);
+        u = users.find(x => (x.email || '').toLowerCase() === email);
     }
-    if (name) {
-        const byName = teachers.find(t => t.name && t.name.toLowerCase() === name.toLowerCase() && t.status !== 'deleted' && !t.isDeleted);
-        if (byName) return byName;
+    if (!t && name) {
+        t = teachers.find(x => x.name && x.name.toLowerCase() === name && x.status !== 'deleted' && !x.isDeleted);
+        if (!u && t && t.email) {
+            u = users.find(x => (x.email || '').toLowerCase() === t.email.toLowerCase());
+        }
     }
-    return null;
+
+    if (!t && !u && !userProfile) return null;
+
+    const assignedClasses = (Array.isArray(t?.assignedClasses) && t.assignedClasses.length)
+        ? t.assignedClasses
+        : (Array.isArray(u?.assignedClasses) && u.assignedClasses.length ? u.assignedClasses : (userProfile?.assignedClasses || []));
+
+    const assignedSubjects = (Array.isArray(t?.assignedSubjects) && t.assignedSubjects.length)
+        ? t.assignedSubjects
+        : (Array.isArray(u?.assignedSubjects) && u.assignedSubjects.length ? u.assignedSubjects : (userProfile?.assignedSubjects || []));
+
+    return {
+        id: t?.id || u?.uid || u?.id || 'teacher',
+        userId: t?.userId || u?.uid || null,
+        name: t?.name || u?.displayName || u?.name || sessionStorage.getItem('teacherName') || email,
+        email: email || t?.email || '',
+        role: t?.role || u?.role || userProfile?.role || 'Teacher',
+        status: t?.status || u?.status || 'active',
+        assignedClasses: assignedClasses,
+        assignedSubjects: assignedSubjects,
+        signature: t?.signature || t?.teacherSignature || null,
+        classTeacherOf: t?.classTeacherOf || null
+    };
 }
 function classTeacherRecord(className) {
     const cls = classRecord(className || currentClass);
@@ -908,7 +985,16 @@ function renderHub() {
         return;
     }
     grid.innerHTML = allowed.map(name => {
-        const n = students.filter(s => s.class === name).length;
+        const clsR = classRecord(name);
+        const cNameLower = String(name || '').trim().toLowerCase();
+        const cIdLower = clsR ? String(clsR.id || '').trim().toLowerCase() : '';
+        const n = students.filter(s => {
+            if (!s || (s.status && (s.status === 'deleted' || s.status === 'inactive' || s.isDeleted))) return false;
+            const sClass = String(s.class || '').trim().toLowerCase();
+            const sClassId = String(s.classId || '').trim().toLowerCase();
+            return sClass === cNameLower || (sClassId && sClassId === cNameLower) ||
+                (cIdLower && (sClassId === cIdLower || sClass === cIdLower));
+        }).length;
         const teacher = classTeacherName(name);
         return `<button class="hub-card" onclick="enterClass('${esc(name)}')">
             <h3>${esc(name)}</h3>
