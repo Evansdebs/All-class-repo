@@ -549,11 +549,12 @@ function getScoreEntry(subject, studentId) {
                 examScore50: r.examScore50 !== undefined ? r.examScore50 : fifty(r.examScore),
                 totalScore: r.totalScore,
                 grade: r.grade,
-                remark: r.remark
+                remark: r.remark,
+                assessments: (entry && entry.assessments) || r.assessments || {}
             };
         }
     }
-    return entry || { classScore: '', examScore: '', totalScore: '' };
+    return entry || { classScore: '', examScore: '', totalScore: '', assessments: {} };
 }
 function studentScoreObj(studentId, subject) {
     const e = getScoreEntry(subject, studentId);
@@ -1173,13 +1174,29 @@ function scoredCount(subject) {
 }
 
 // Piecewise assessment mode state
-// Piecewise assessment mode state
-let piecewiseMode = false;
+let piecewiseMode = localStorage.getItem('teacherPiecewiseMode') === 'true';
 let caCount = parseInt(localStorage.getItem('teacherCaCount') || '4') || 4;
+
+function getPiecewiseKey() {
+    return 'teacherCaCount_' + String(currentClass || '').trim() + '_' + String(currentSubject || '').trim();
+}
+
+function resolveCaCount() {
+    const specific = localStorage.getItem(getPiecewiseKey());
+    if (specific) {
+        const parsed = parseInt(specific);
+        if (parsed >= 1 && parsed <= 5) return parsed;
+    }
+    const globalCount = parseInt(localStorage.getItem('teacherCaCount') || '4');
+    return Math.max(1, Math.min(5, globalCount || 4));
+}
 
 function changeCaCount(count) {
     caCount = Math.max(1, Math.min(5, parseInt(count) || 4));
     localStorage.setItem('teacherCaCount', String(caCount));
+    if (currentClass && currentSubject) {
+        localStorage.setItem(getPiecewiseKey(), String(caCount));
+    }
     drawScoreSheet();
 }
 
@@ -1207,6 +1224,10 @@ function renderScores() {
     } else {
         currentSubject = '';
     }
+
+    // Refresh piecewiseMode & caCount for the active class & subject
+    piecewiseMode = localStorage.getItem('teacherPiecewiseMode') === 'true';
+    caCount = resolveCaCount();
 
     const dept = getDepartmentForClass(currentClass);
     const isJHS = ['jhs', 'basic 7', 'basic 8', 'basic 9', 'jhs 1', 'jhs 2', 'jhs 3'].some(k => dept.toLowerCase().includes(k));
@@ -1266,12 +1287,14 @@ function renderScores() {
 
 function togglePiecewiseMode(on) {
     piecewiseMode = !!on;
+    localStorage.setItem('teacherPiecewiseMode', String(piecewiseMode));
     renderScores();
 }
 
 function openSubject(sub) {
     currentSubject = sub;
     sessionStorage.setItem('teacherSubject', sub);
+    caCount = resolveCaCount();
     renderScores();
 }
 
@@ -1295,6 +1318,7 @@ function setAutosaveStatus(text, color, icon) {
 function drawScoreSheet() {
     const wrap = document.getElementById('scoreSheet');
     if (!wrap) return;
+    caCount = resolveCaCount();
     const list = classStudents();
     const dept = getDepartmentForClass(currentClass);
     const locked = isSubjectLocked(currentSubject);
@@ -1710,6 +1734,7 @@ function syncScoresToResults() {
                     totalScore: totVal,
                     grade: g.grade,
                     remark: g.remark,
+                    assessments: e.assessments || existing?.assessments || {},
                     status: existing?.status === 'Approved' ? 'Approved' : 'Submitted',
                     academicYearId: activeYear?.id || schoolInfo.academicYear || '',
                     termId: activeTerm?.id || schoolInfo.term || '',
@@ -1778,6 +1803,7 @@ function syncScoresToResults() {
                     totalScore: totVal,
                     grade: g.grade,
                     remark: g.remark,
+                    assessments: e.assessments || existing?.assessments || {},
                     status: existing?.status === 'Approved' ? 'Approved' : 'Submitted',
                     academicYearId: activeYear?.id || schoolInfo.academicYear || '',
                     termId: activeTerm?.id || schoolInfo.term || '',
