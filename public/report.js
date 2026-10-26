@@ -1239,7 +1239,24 @@ function openScoreEntry(subject) {
         return;
     }
 
-    const classStudents = students.filter(student => student.class === selectedClass);
+    const allClasses = safeLocalGet('classes', []);
+    const clsRec = allClasses.find(c => String(c.id) === selectedClass || String(c.name || '').toLowerCase() === String(selectedClass).toLowerCase());
+    const selClassLower = String(selectedClass || '').trim().toLowerCase();
+    const clsRecName = clsRec ? String(clsRec.name || '').trim().toLowerCase() : '';
+    const clsRecId = clsRec ? String(clsRec.id || '').trim().toLowerCase() : '';
+
+    const classStudents = students.filter(student => {
+        if (!student) return false;
+        if (student.status && (student.status === 'deleted' || student.status === 'inactive' || student.isDeleted)) return false;
+        const sClass = String(student.class || '').trim().toLowerCase();
+        const sClassId = String(student.classId || '').trim().toLowerCase();
+        return (
+            sClass === selClassLower ||
+            (sClassId && sClassId === selClassLower) ||
+            (clsRecName && (sClass === clsRecName || sClassId === clsRecName)) ||
+            (clsRecId && (sClassId === clsRecId || sClass === clsRecId))
+        );
+    });
     if (classStudents.length === 0) {
         showNotification(`No students found in ${selectedClass}`, 'error');
         return;

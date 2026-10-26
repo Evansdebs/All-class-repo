@@ -407,10 +407,25 @@ function termHeading() {
 }
 function classStudents() {
     const rec = classRecord(currentClass);
-    return students.filter(s =>
-        s.class === currentClass ||
-        (rec && (s.classId === rec.id || s.class === rec.id || s.class === rec.name))
-    );
+    const targetClass = String(currentClass || '').trim().toLowerCase();
+    const recId = rec ? String(rec.id || '').trim().toLowerCase() : '';
+    const recName = rec ? String(rec.name || '').trim().toLowerCase() : '';
+
+    return students.filter(s => {
+        if (!s) return false;
+        // Ignore inactive or deleted students if flag is present
+        if (s.status && (s.status === 'deleted' || s.status === 'inactive' || s.isDeleted)) return false;
+
+        const sClass = String(s.class || '').trim().toLowerCase();
+        const sClassId = String(s.classId || '').trim().toLowerCase();
+
+        return (
+            sClass === targetClass ||
+            (sClassId && sClassId === targetClass) ||
+            (recId && (sClassId === recId || sClass === recId)) ||
+            (recName && (sClass === recName || sClassId === recName))
+        );
+    });
 }
 function toast(msg, type) {
     const area = document.getElementById('toastArea');
@@ -1229,7 +1244,7 @@ function drawScoreSheet() {
                     <th>Grade (${esc(dept)})</th>
                 </tr></thead>
                 <tbody>
-                    ${list.map(s => {
+                    ${list.length ? list.map(s => {
                         const e = getScoreEntry(currentSubject, s.id);
                         const a = e.assessments || {};
                         const cs50 = fifty(e.classScore);
@@ -1254,7 +1269,11 @@ function drawScoreSheet() {
                             <td class="tot"><strong>${tot === '' ? '—' : tot}</strong></td>
                             <td class="grd">${g ? `<span class="badge grade-${g.grade}">${g.grade}</span>` : '—'}</td>
                         </tr>`;
-                    }).join('')}
+                    }).join('') : `<tr><td colspan="${caCount + 6}" style="text-align:center;padding:28px 14px;color:var(--text-muted,#64748b);">
+                        <i class="fas fa-user-graduate" style="font-size:24px;opacity:0.5;display:block;margin-bottom:8px;"></i>
+                        No students enrolled in <strong>${esc(currentClass)}</strong> yet.<br>
+                        <small>Add students in the <em>Students</em> tab or ask the administrator to enroll students into this class.</small>
+                    </td></tr>`}
                 </tbody>
             </table></div>
             ${!locked ? `
@@ -1300,7 +1319,7 @@ function drawScoreSheet() {
                     <th>Grade (${esc(dept)})</th>
                 </tr></thead>
                 <tbody>
-                    ${list.map(s => {
+                    ${list.length ? list.map(s => {
                         const e = getScoreEntry(currentSubject, s.id);
                         const cs50 = fifty(e.classScore);
                         const es50 = fifty(e.examScore);
@@ -1316,7 +1335,11 @@ function drawScoreSheet() {
                             <td class="tot"><strong>${tot === '' ? '—' : tot}</strong></td>
                             <td class="grd">${g ? `<span class="badge grade-${g.grade}">${g.grade}</span>` : '—'}</td>
                         </tr>`;
-                    }).join('')}
+                    }).join('') : `<tr><td colspan="7" style="text-align:center;padding:28px 14px;color:var(--text-muted,#64748b);">
+                        <i class="fas fa-user-graduate" style="font-size:24px;opacity:0.5;display:block;margin-bottom:8px;"></i>
+                        No students enrolled in <strong>${esc(currentClass)}</strong> yet.<br>
+                        <small>Add students in the <em>Students</em> tab or ask the administrator to enroll students into this class.</small>
+                    </td></tr>`}
                 </tbody>
             </table></div>
             ${!locked ? `
