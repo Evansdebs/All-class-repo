@@ -544,17 +544,17 @@ function getScoreEntry(subject, studentId) {
     if (r) {
         if (!entry || (entry.classScore === '' && entry.examScore === '')) {
             return {
-                classScore: r.classScore,
-                examScore: r.examScore,
+                classScore: r.classScore !== undefined ? r.classScore : '',
+                examScore: r.examScore !== undefined ? r.examScore : '',
                 classScore50: r.classScore50 !== undefined ? r.classScore50 : fifty(r.classScore),
                 examScore50: r.examScore50 !== undefined ? r.examScore50 : fifty(r.examScore),
-                totalScore: r.totalScore,
-                grade: r.grade,
-                remark: r.remark,
-                assessments: (entry && entry.assessments && Object.keys(entry.assessments).length) ? entry.assessments : (r.assessments || {})
+                totalScore: r.totalScore !== undefined ? r.totalScore : '',
+                grade: r.grade || '',
+                remark: r.remark || '',
+                assessments: Object.assign({}, r.assessments || {}, (entry && entry.assessments) ? entry.assessments : {})
             };
-        } else if (entry && (!entry.assessments || Object.keys(entry.assessments).length === 0) && r.assessments && Object.keys(r.assessments).length > 0) {
-            entry.assessments = Object.assign({}, r.assessments);
+        } else if (entry) {
+            entry.assessments = Object.assign({}, r.assessments || {}, entry.assessments || {});
         }
     }
     return entry || { classScore: '', examScore: '', totalScore: '', assessments: {} };
@@ -1601,6 +1601,7 @@ function refreshScoreRow(studentId) {
 // Flush in-memory scores to localStorage — called on blur and by the inactivity timer.
 // Kept separate so oninput stays lightweight and never blocks typing.
 function flushScores() {
+    clearTimeout(saveTimer);
     persistScores();
     syncScoresToResults();
     setAutosaveStatus('All marks saved & updated', '#059669', 'fa-check-circle');
@@ -1618,11 +1619,16 @@ function flushScores() {
 
 
 // Piecewise: update in-memory entry for an individual CA component and refresh the row display.
-// localStorage is NOT written here — that happens on blur (flushScores) or the inactivity timer.
+// Previously entered CA components are preserved and added together.
 function autosavePiece(studentId, part, inputEl) {
     if (!currentSubject) return;
-    const row = Object.assign({ classScore: '', examScore: '', totalScore: '', assessments: {} }, getScoreEntry(currentSubject, studentId));
-    if (!row.assessments) row.assessments = {};
+    const existingEntry = getScoreEntry(currentSubject, studentId);
+    const row = Object.assign(
+        { classScore: '', examScore: '', totalScore: '', assessments: {} },
+        existingEntry
+    );
+    // Deep clone assessments so previous CAs are never lost or mutated by reference
+    row.assessments = Object.assign({}, existingEntry.assessments || {});
     const val = clampPartMark(inputEl.value, inputEl);
     row.assessments[part] = val;
 
@@ -1663,7 +1669,7 @@ function autosavePiece(studentId, part, inputEl) {
         row.grade = '';
         row.remark = '';
     }
-    // Update in-memory map only — fast, no localStorage writes while user is still typing
+    // Update in-memory map immediately so any subsequent CA entry reads the combined marks
     putScoreEntry(currentSubject, studentId, row);
     refreshScoreRow(studentId);
     setAutosaveStatus('Unsaved changes…', '#d97706', 'fa-clock');
@@ -1886,7 +1892,9 @@ function clampPartMark(raw, inputEl) {
 function autosaveScore(studentId, field, inputEl) {
     if (!currentSubject) return;
     const value = typeof inputEl === 'object' && inputEl ? inputEl.value : inputEl;
-    const row = Object.assign({ classScore: '', examScore: '', totalScore: '', assessments: {} }, getScoreEntry(currentSubject, studentId));
+    const existingEntry = getScoreEntry(currentSubject, studentId);
+    const row = Object.assign({ classScore: '', examScore: '', totalScore: '', assessments: {} }, existingEntry);
+    row.assessments = Object.assign({}, existingEntry.assessments || {});
     const num = clampPartMark(value, typeof inputEl === 'object' ? inputEl : null);
     row[field] = num;
     if (row.classScore !== '' && row.examScore !== '') {
