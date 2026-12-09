@@ -3871,7 +3871,8 @@ function getAdminStudentClassRank(studentId, classIdOrName) {
         let total = 0, count = 0;
         (adminState.subjects || []).forEach(sub => {
             const se = getStudentSubjectScore(cm.id, sub.name || sub, sub.id);
-            if (se && se.classScore !== '' && se.examScore !== '') {
+            const hasSeVal = (v) => v !== '' && v !== null && v !== undefined;
+                if (se && (hasSeVal(se.classScore) || hasSeVal(se.examScore) || hasSeVal(se.totalScore))) {
                 const cs = Number(se.classScore) || 0;
                 const es = Number(se.examScore) || 0;
                 const cs50 = Math.round((cs / 100) * 50 * 10) / 10;
@@ -4455,7 +4456,8 @@ function viewReport(id) {
         const subName = sub.name || sub;
         const scoreEntry = getStudentSubjectScore(student.id, subName, sub.id);
 
-        if (scoreEntry && scoreEntry.classScore !== '' && scoreEntry.examScore !== '') {
+        const hasScoreVal = (v) => v !== '' && v !== null && v !== undefined;
+        if (scoreEntry && (hasScoreVal(scoreEntry.classScore) || hasScoreVal(scoreEntry.examScore) || hasScoreVal(scoreEntry.totalScore))) {
             const cs = Number(scoreEntry.classScore) || 0;
             const es = Number(scoreEntry.examScore) || 0;
             const cs50 = Math.round((cs / 100) * 50 * 10) / 10;
