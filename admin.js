@@ -4316,37 +4316,48 @@ function openGenerateReportModal() {
 function getStudentSubjectScore(studentId, subjectName, subjectId) {
     const sId = String(studentId);
     const subName = String(subjectName || '').trim();
-    const scoresBag = JSON.parse(localStorage.getItem('scores') || '{}');
-    
+    const subLower = subName.toLowerCase();
+    const scoresBag = (adminState.scores && Object.keys(adminState.scores).length)
+        ? adminState.scores
+        : JSON.parse(localStorage.getItem('scores') || '{}');
+
     // 1. Direct key match in scoresBag
     let se = null;
     if (scoresBag[subName]) se = scoresBag[subName][sId] || scoresBag[subName][Number(studentId)];
     if (!se && scoresBag[subName.toUpperCase()]) se = scoresBag[subName.toUpperCase()][sId] || scoresBag[subName.toUpperCase()][Number(studentId)];
-    
+
     // 2. Case-insensitive key match in scoresBag
     if (!se) {
-        const matchingKey = Object.keys(scoresBag).find(k => k.toLowerCase().trim() === subName.toLowerCase());
+        const matchingKey = Object.keys(scoresBag).find(k => k.toLowerCase().trim() === subLower);
         if (matchingKey) se = scoresBag[matchingKey][sId] || scoresBag[matchingKey][Number(studentId)];
     }
-    
-    // 3. Check in results collection (synced from teacher scores)
-    if (!se || (se.classScore === '' && se.examScore === '')) {
-        const resList = adminState.results || JSON.parse(localStorage.getItem('results') || '[]');
-        const r = resList.find(item => 
-            String(item.studentId) === sId && 
-            (String(item.subjectName || '').toLowerCase().trim() === subName.toLowerCase() || (subjectId && String(item.subjectId) === String(subjectId)))
-        );
-        if (r && (r.classScore !== '' || r.examScore !== '')) {
+
+    // 3. Check in results collection (synced from teacher scores) whenever scoresBag is missing or incomplete
+    const isIncomplete = !se || se.classScore === '' || se.examScore === '' || se.classScore === undefined || se.examScore === undefined;
+    if (isIncomplete) {
+        const resList = (adminState.results && adminState.results.length)
+            ? adminState.results
+            : JSON.parse(localStorage.getItem('results') || '[]');
+        const r = resList.find(item => {
+            if (String(item.studentId) !== sId) return false;
+            const itemSubName = String(item.subjectName || '').toLowerCase().trim();
+            const itemSubId = String(item.subjectId || '').trim();
+            const resolved = (typeof resolveSubject === 'function' ? String(resolveSubject(item.subjectName || item.subjectId) || '') : '').toLowerCase().trim();
+            return itemSubName === subLower ||
+                resolved === subLower ||
+                (subjectId && itemSubId === String(subjectId));
+        });
+        if (r && (r.classScore !== '' || r.examScore !== '' || (r.totalScore !== '' && r.totalScore !== undefined))) {
             se = {
-                classScore: r.classScore,
-                examScore: r.examScore,
+                classScore: r.classScore !== undefined ? r.classScore : '',
+                examScore: r.examScore !== undefined ? r.examScore : '',
                 totalScore: r.totalScore,
                 grade: r.grade,
                 remark: r.remark
             };
         }
     }
-    
+
     return se;
 }
 
