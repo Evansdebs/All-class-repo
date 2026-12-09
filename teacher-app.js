@@ -2381,10 +2381,24 @@ function getEffectiveStudentReportDetails(id) {
     const s = (students || []).find(x => String(x.id) === sid || String(x.studentId) === sid || (x.name && x.name.toLowerCase() === sid.toLowerCase()));
     const numId = !isNaN(Number(id)) ? Number(id) : null;
     
-    const bag = (typeof studentReportDetails === 'object' && studentReportDetails) ? studentReportDetails : loadJSON('studentReportDetails', {});
-    
-    let d = bag[sid] || (numId !== null ? bag[numId] : null) || (s ? (bag[s.id] || bag[String(s.id)] || (s.studentId ? bag[String(s.studentId)] : null)) : null);
-    if (!d || typeof d !== 'object') d = {};
+    const localBag = loadJSON('studentReportDetails', {});
+    const memBag = (typeof studentReportDetails === 'object' && studentReportDetails) ? studentReportDetails : {};
+    const pickNonEmpty = (...objs) => {
+        const out = {};
+        objs.forEach(o => {
+            if (!o || typeof o !== 'object') return;
+            Object.keys(o).forEach(k => {
+                if (o[k] !== '' && o[k] !== null && o[k] !== undefined) out[k] = o[k];
+            });
+        });
+        return out;
+    };
+    let d = pickNonEmpty(
+        localBag[sid], numId !== null ? localBag[numId] : null,
+        s ? localBag[s.id] : null, s ? localBag[String(s.id)] : null, s && s.studentId ? localBag[String(s.studentId)] : null,
+        memBag[sid], numId !== null ? memBag[numId] : null,
+        s ? memBag[s.id] : null, s ? memBag[String(s.id)] : null, s && s.studentId ? memBag[String(s.studentId)] : null
+    );
     
     const smart = calculateSmartRemarksData(s ? s.id : id);
     
