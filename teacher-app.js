@@ -2972,16 +2972,22 @@ function buildUnifiedReportHTML(id) {
 
     const allResults = loadJSON('results', []);
 
+    const hasVal = (v) => v !== '' && v !== null && v !== undefined;
     (subs || []).forEach(sub => {
-        const e = getScoreEntry(sub, id);
+        const subName = String(sub && sub.name ? sub.name : sub || '').trim();
+        const subLower = subName.toLowerCase();
+        const e = getScoreEntry(subName, id);
         // Check if this result is approved
         const resultRecord = allResults.find(r =>
             (String(r.studentId) === String(id) || String(r.studentId) === String(s.id)) &&
-            (r.subjectName === sub || r.subjectId === sub)
+            (String(r.subjectName || '').toLowerCase().trim() === subLower ||
+             String(r.subjectId || '').toLowerCase().trim() === subLower ||
+             (sub && sub.id && String(r.subjectId) === String(sub.id)))
         );
         const resultApproved = resultRecord && ['approved','published'].includes(String(resultRecord.status || '').toLowerCase());
+        const hasAnyScore = e && (hasVal(e.classScore) || hasVal(e.examScore) || hasVal(e.totalScore));
 
-        if (e && e.classScore !== '' && e.examScore !== '' && resultApproved) {
+        if (hasAnyScore && resultApproved) {
             const cs50 = fifty(e.classScore);
             const es50 = fifty(e.examScore);
             const tot = e.totalScore !== undefined && e.totalScore !== '' ? Number(e.totalScore) : (Number(cs50) + Number(es50));
@@ -2996,7 +3002,7 @@ function buildUnifiedReportHTML(id) {
                 <td style="padding:8px 10px;border:1px solid #cbd5e1;"><span style="display:inline-block;padding:2px 8px;border-radius:4px;font-weight:700;background:${primaryColor}1a;color:${primaryDark};">${g.grade}</span></td>
                 <td style="padding:8px 10px;border:1px solid #cbd5e1;">${g.remark}</td>
             </tr>`);
-        } else if (e && e.classScore !== '' && e.examScore !== '' && !resultApproved) {
+        } else if (hasAnyScore && !resultApproved) {
             jhsSubjectResults.push({ sub, tot: null, grade: 99 });
             subjectRows.push(`<tr>
                 <td style="text-align:left;font-weight:600;padding:8px 10px;border:1px solid #cbd5e1;">${esc(sub)}</td>
