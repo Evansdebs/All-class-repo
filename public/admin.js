@@ -3998,11 +3998,22 @@ function getAdminStudentReportDetails(studentId, s) {
     const detailsBag = JSON.parse(localStorage.getItem('studentReportDetails') || '{}');
     const stateBag = (typeof adminState !== 'undefined' && adminState.studentReportDetails) ? adminState.studentReportDetails : {};
     
-    let d = detailsBag[sid] || detailsBag[studentId] || stateBag[sid] || stateBag[studentId] || {};
-    if ((!d || Object.keys(d).length === 0) && s) {
-        d = detailsBag[s.id] || detailsBag[String(s.id)] || stateBag[s.id] || stateBag[String(s.id)] || {};
-    }
-    if (!d) d = {};
+    const pickNonEmpty = (...objs) => {
+        const out = {};
+        objs.forEach(o => {
+            if (!o || typeof o !== 'object') return;
+            Object.keys(o).forEach(k => {
+                if (o[k] !== '' && o[k] !== null && o[k] !== undefined) out[k] = o[k];
+            });
+        });
+        return out;
+    };
+    let d = pickNonEmpty(
+        stateBag[studentId], stateBag[sid],
+        detailsBag[studentId], detailsBag[sid],
+        s ? stateBag[s.id] : null, s ? stateBag[String(s.id)] : null,
+        s ? detailsBag[s.id] : null, s ? detailsBag[String(s.id)] : null
+    );
     
     // Auto calculate smart remarks fallback
     const scoredSubs = (adminState.subjects || []).map(sub => {
