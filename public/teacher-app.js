@@ -954,6 +954,19 @@ function hydrateSchoolFromServer() {
                 const local = localRaw ? JSON.parse(localRaw) : null;
                 // Never wipe local data with an empty server collection.
                 if (Array.isArray(remote) && !remote.length && Array.isArray(local) && local.length) return;
+                if (k === 'studentReportDetails' && remote && typeof remote === 'object' && !Array.isArray(remote) && local && typeof local === 'object' && !Array.isArray(local)) {
+                    const merged = Object.assign({}, remote);
+                    Object.keys(local).forEach(sid => {
+                        const lVal = local[sid];
+                        const rVal = remote[sid];
+                        if (!rVal || (lVal && lVal.updatedAt && (!rVal.updatedAt || lVal.updatedAt > rVal.updatedAt))) {
+                            merged[sid] = lVal;
+                        }
+                    });
+                    const mergedStr = JSON.stringify(merged);
+                    if (localRaw !== mergedStr) { localStorage.setItem(k, mergedStr); studentReportDetails = merged; changed = true; }
+                    return;
+                }
                 const remoteStr = JSON.stringify(remote);
                 if (localRaw !== remoteStr) { localStorage.setItem(k, remoteStr); changed = true; }
             } catch (e) {}
@@ -2942,8 +2955,11 @@ function buildUnifiedReportHTML(id) {
     const d = getEffectiveStudentReportDetails(id);
     const className = s.class || currentClass || 'Class';
     const subs = allClassSubjects(className);
-    const logo = schoolLogoSrc();
-    const settings = schoolSettings || {};
+    const settings = loadJSON('schoolSettings', schoolSettings || {});
+    const info = loadJSON('schoolInfo', schoolInfo || {});
+    if (settings && Object.keys(settings).length) schoolSettings = settings;
+    if (info && Object.keys(info).length) schoolInfo = info;
+    const logo = settings.schoolLogo || info.schoolLogo || schoolLogoSrc();
     const fieldToggles = settings.fieldToggles || {};
     const showPosition = fieldToggles.showPosition !== false;
     const showLogo = fieldToggles.showSchoolLogo !== false;
@@ -3033,8 +3049,12 @@ function buildUnifiedReportHTML(id) {
 
     const avg = scoredCount > 0 ? totalScoreSum / scoredCount : 0;
     const overallGrade = getEffectiveGrade(avg);
-    const yr = schoolInfo.academicYear || '';
-    const tm = termHeading();
+    const allRpts = loadJSON('reports', reports || []);
+    const rpt = allRpts.find(r => String(r.studentId) === String(id) || String(r.studentId) === String(s.id));
+    const yrsList = loadJSON('academicYears', []);
+    const tmsList = loadJSON('terms', []);
+    const yr = (rpt && (yrsList.find(y => String(y.id) === String(rpt.academicYearId))?.name || rpt.academicYearId)) || info.academicYear || '';
+    const tm = (rpt && (tmsList.find(t => String(t.id) === String(rpt.termId))?.name || (rpt.termId ? ('Term ' + rpt.termId) : ''))) || termHeading();
 
     // JHS Aggregate: 4 core subjects + 2 best electives
     let jhsAggregateHTML = '';

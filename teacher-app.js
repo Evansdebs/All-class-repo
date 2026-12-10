@@ -954,6 +954,19 @@ function hydrateSchoolFromServer() {
                 const local = localRaw ? JSON.parse(localRaw) : null;
                 // Never wipe local data with an empty server collection.
                 if (Array.isArray(remote) && !remote.length && Array.isArray(local) && local.length) return;
+                if (k === 'studentReportDetails' && remote && typeof remote === 'object' && !Array.isArray(remote) && local && typeof local === 'object' && !Array.isArray(local)) {
+                    const merged = Object.assign({}, remote);
+                    Object.keys(local).forEach(sid => {
+                        const lVal = local[sid];
+                        const rVal = remote[sid];
+                        if (!rVal || (lVal && lVal.updatedAt && (!rVal.updatedAt || lVal.updatedAt > rVal.updatedAt))) {
+                            merged[sid] = lVal;
+                        }
+                    });
+                    const mergedStr = JSON.stringify(merged);
+                    if (localRaw !== mergedStr) { localStorage.setItem(k, mergedStr); studentReportDetails = merged; changed = true; }
+                    return;
+                }
                 const remoteStr = JSON.stringify(remote);
                 if (localRaw !== remoteStr) { localStorage.setItem(k, remoteStr); changed = true; }
             } catch (e) {}
