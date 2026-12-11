@@ -2449,7 +2449,7 @@ function openRemarks(id) {
     const s = students.find(x => String(x.id) === String(id));
     if (!s) return;
     const d = getEffectiveStudentReportDetails(id);
-    const rawD = studentReportDetails[id] || studentReportDetails[String(id)] || {};
+    const rawD = d || {};
     const attText = (typeof Attendance !== 'undefined' && Attendance.label(id)) || d.attendance || '—';
     const sid = String(id).replace(/'/g, "\\'");
 
