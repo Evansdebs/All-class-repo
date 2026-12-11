@@ -168,6 +168,11 @@ service cloud.firestore {
       allow write: if isTeacher();
     }
 
+    match /attendanceSettings/{docId} {
+      allow read: if true;
+      allow write: if isTeacher();
+    }
+
     // ──────────────────────────────────────────────────────────────────────────
     // REPORTS
     // ──────────────────────────────────────────────────────────────────────────
@@ -204,7 +209,7 @@ service cloud.firestore {
     // ──────────────────────────────────────────────────────────────────────────
     match /schools/{schoolId}/{collection}/{docId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isTeacher();
     }
   }
 }
