@@ -971,9 +971,9 @@ async function getCollection(collectionName) {
             localStorage.setItem(collectionName, JSON.stringify(data));
             return data;
         } else {
-            // Firebase collection is empty, clear any stale local cache and return empty array
-            localStorage.setItem(collectionName, '[]');
-            return [];
+            const isObjCol = ['scores', 'schoolInfo', 'schoolSettings', 'parentContacts', 'studentReportDetails', 'attendanceMarks', 'attendanceSettings'].includes(collectionName);
+            localStorage.setItem(collectionName, isObjCol ? '{}' : '[]');
+            return isObjCol ? {} : [];
         }
     } catch (e) {
         console.warn(`Could not get collection ${collectionName} directly from Firestore:`, e);
