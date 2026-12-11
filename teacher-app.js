@@ -946,7 +946,7 @@ function hydrateSchoolFromServer() {
     return fetch('/api/db').then(function (res) { return res.ok ? res.json() : null; }).then(function (db) {
         if (!db) return false;
         let changed = false;
-        ['classes', 'subjects', 'teachers', 'students', 'schoolSettings', 'schoolInfo', 'reports', 'results', 'scores', 'studentReportDetails', 'academicYears', 'terms', 'gradingScales'].forEach(function (k) {
+        ['classes', 'subjects', 'teachers', 'students', 'schoolSettings', 'schoolInfo', 'reports', 'results', 'studentReportDetails', 'academicYears', 'terms', 'gradingScales'].forEach(function (k) {
             const remote = db[k];
             if (remote == null) return;
             try {
