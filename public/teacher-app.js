@@ -76,7 +76,12 @@ function getGrade(score, className = '') {
 function loadJSON(key, fallback) {
     try {
         const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        if (fallback && !Array.isArray(fallback) && typeof fallback === 'object' && Array.isArray(parsed)) {
+            return fallback;
+        }
+        return parsed;
     } catch (e) { return fallback; }
 }
 function saveJSON(key, value) {
