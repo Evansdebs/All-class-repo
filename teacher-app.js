@@ -93,6 +93,7 @@ function loadAll() {
     schoolSettings = loadJSON('schoolSettings', {});
     parentContacts = loadJSON('parentContacts', {});
     studentReportDetails = loadJSON('studentReportDetails', {});
+    if (!studentReportDetails || typeof studentReportDetails !== 'object' || Array.isArray(studentReportDetails)) studentReportDetails = {};
     reports = loadJSON('reports', []);
     if (typeof applySystemTheme === 'function') {
         applySystemTheme(schoolSettings);
@@ -2860,6 +2861,7 @@ function executeBatchSmartRemarks() {
 
 function saveRemarks(id) {
     const sid = String(id);
+    if (!studentReportDetails || typeof studentReportDetails !== 'object' || Array.isArray(studentReportDetails)) studentReportDetails = {};
     // Save attendance overrides if changed
     if (typeof Attendance !== 'undefined') {
         const presentInput = document.getElementById('rmAttPresent');
