@@ -163,6 +163,11 @@ service cloud.firestore {
       allow write: if isTeacher();
     }
 
+    match /studentReportDetails/{docId} {
+      allow read: if true;
+      allow write: if isTeacher();
+    }
+
     // ──────────────────────────────────────────────────────────────────────────
     // REPORTS
     // ──────────────────────────────────────────────────────────────────────────
