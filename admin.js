@@ -4045,10 +4045,10 @@ function getAdminStudentReportDetails(studentId, s) {
     
     const defaultHead = avg >= 80 ? 'An exemplary performance. High standard maintained.' : (avg >= 68 ? 'Very good progress. Commended for diligent work.' : (avg >= 50 ? 'Satisfactory achievement. Encouraged to aim higher.' : 'More effort and support required in the coming term.'));
 
-    const conduct = (d.conduct || d.conductRemark || d.conductRemarks || (avg >= 68 ? 'Very well-behaved, courteous, and exhibits excellent cooperation with teachers and peers.' : 'Generally well-behaved and cooperative.')).trim();
-    const interest = (d.interest || d.interestRemark || d.interests || (bestSub || 'Class activities')).trim();
-    const teacherRemarks = (d.teacherRemarks || d.teacherRemark || d.remarks || d.remark || d.classTeacherRemark || d.classTeacherRemarks || defaultTeacher).trim();
-    const headRemarks = (d.headRemarks || d.headRemark || d.headteacherRemark || d.headteacherRemarks || d.principalRemarks || defaultHead).trim();
+    const conduct = (d.conduct || d.conductRemark || d.conductRemarks || '').trim();
+    const interest = (d.interest || d.interestRemark || d.interests || '').trim();
+    const teacherRemarks = (d.teacherRemarks || d.teacherRemark || d.remarks || d.remark || d.classTeacherRemark || d.classTeacherRemarks || '').trim();
+    const headRemarks = (d.headRemarks || d.headRemark || d.headteacherRemark || d.headteacherRemarks || d.principalRemarks || '').trim();
     
     const promotionStatus = d.promotionStatus || '';
     const promotionTarget = d.promotionTarget || d.promotedTo || '';

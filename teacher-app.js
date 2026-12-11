@@ -2414,15 +2414,11 @@ function getEffectiveStudentReportDetails(id) {
     );
     
     const smart = calculateSmartRemarksData(s ? s.id : id);
-    
-    const conduct = (d.conduct || d.conductRemark || d.conductRemarks || smart.conduct || '').trim();
-    const interest = (d.interest || d.interestRemark || d.interests || smart.interest || '').trim();
-    const teacherRemarks = (d.teacherRemarks || d.teacherRemark || d.remarks || d.remark || d.classTeacherRemark || d.classTeacherRemarks || smart.teacherRemarks || '').trim();
-    
-    const p = studentPerf(String(s ? s.id : id));
-    const avg = p ? p.avg : 60;
-    const defaultHead = avg >= 80 ? 'An exemplary performance. High standard maintained.' : (avg >= 68 ? 'Very good progress. Commended for diligent work.' : (avg >= 50 ? 'Satisfactory achievement. Encouraged to aim higher.' : 'More effort and support required in the coming term.'));
-    const headRemarks = (d.headRemarks || d.headRemark || d.headteacherRemark || d.headteacherRemarks || d.principalRemarks || d.principalRemark || defaultHead).trim();
+
+    const conduct = (d.conduct || d.conductRemark || d.conductRemarks || '').trim();
+    const interest = (d.interest || d.interestRemark || d.interests || '').trim();
+    const teacherRemarks = (d.teacherRemarks || d.teacherRemark || d.remarks || d.remark || d.classTeacherRemark || d.classTeacherRemarks || '').trim();
+    const headRemarks = (d.headRemarks || d.headRemark || d.headteacherRemark || d.headteacherRemarks || d.principalRemarks || d.principalRemark || '').trim();
     
     const promotionStatus = d.promotionStatus || smart.promotionStatus || '';
     const promotionTarget = d.promotionTarget || d.promotedTo || smart.promotionTarget || '';
@@ -2527,7 +2523,7 @@ function openRemarks(id) {
                     <button type="button" class="btn btn-ghost btn-sm" onclick="generateConductRemark('${sid}')" title="Generate conduct remark from selected tone" style="font-size:11px;padding:3px 8px;"><i class="fas fa-sync-alt"></i> Apply Tone</button>
                 </div>
             </div>
-            <input id="rmConduct" value="${esc(rawD.conduct || (d.conduct !== '—' ? d.conduct : ''))}" placeholder="e.g. Very well behaved, courteous and respectful">
+            <input id="rmConduct" value="${esc(rawD.conduct || rawD.conductRemark || rawD.conductRemarks || '')}" placeholder="e.g. Very well behaved, courteous and respectful">
         </div>
 
         <!-- Interest Field (uses highest mark subject) -->
@@ -2538,7 +2534,7 @@ function openRemarks(id) {
                     ${best ? `<button type="button" class="btn btn-ghost btn-sm" onclick="applyTopSubjectInterest('${sid}')" title="Set interest to highest scoring subject (${esc(best.subject)})" style="font-size:11px;padding:3px 8px;"><i class="fas fa-star" style="color:#d97706;"></i> Use Highest Subject (${esc(best.subject)})</button>` : ''}
                 </div>
             </div>
-            <input id="rmInterest" value="${esc(rawD.interest || (d.interest !== '—' ? d.interest : ''))}" placeholder="${best ? 'e.g. ' + esc(best.subject) : 'e.g. Mathematics, reading, sports'}">
+            <input id="rmInterest" value="${esc(rawD.interest || rawD.interestRemark || rawD.interests || '')}" placeholder="${best ? 'e.g. ' + esc(best.subject) : 'e.g. Mathematics, reading, sports'}">
             <p class="hint" style="margin:3px 0 0;font-size:11px;">Smart remarks uses the student's highest scoring subject as their interest.</p>
         </div>
 
@@ -2556,13 +2552,13 @@ function openRemarks(id) {
                     <button type="button" class="btn btn-ghost btn-sm" onclick="generateTeacherRemark('${sid}')" title="Generate teacher remarks from selected tone" style="font-size:11px;padding:3px 8px;"><i class="fas fa-sync-alt"></i> Apply Tone</button>
                 </div>
             </div>
-            <textarea id="rmTeach" rows="3" placeholder="Teacher's overall narrative remark">${esc(rawD.teacherRemarks || rawD.teacherRemark || (d.teacherRemarks !== '—' ? d.teacherRemarks : ''))}</textarea>
+            <textarea id="rmTeach" rows="3" placeholder="Teacher's overall narrative remark">${esc(rawD.teacherRemarks || rawD.teacherRemark || rawD.remarks || rawD.remark || '')}</textarea>
         </div>
 
         <!-- Headteacher's Remarks Field -->
         <div class="field" style="margin-bottom:16px;">
             <label style="font-weight:600;display:block;margin-bottom:5px;">Headteacher's Remarks</label>
-            <input id="rmHead" value="${esc(rawD.headRemarks || rawD.headRemark || (d.headRemarks !== '—' ? d.headRemarks : ''))}" placeholder="e.g. Commendable performance, keep it up">
+            <input id="rmHead" value="${esc(rawD.headRemarks || rawD.headRemark || rawD.headteacherRemark || rawD.headteacherRemarks || '')}" placeholder="e.g. Commendable performance, keep it up">
         </div>
 
         <div class="actions" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:12px;">
