@@ -2316,12 +2316,22 @@ function renderReports() {
                     } else {
                         badgeHtml = '<span class="badge wait"><i class="fas fa-clock"></i> Pending Approval</span>';
                     }
+                    const rd = getEffectiveStudentReportDetails(s.id);
+                    const valOrEmpty = (v) => (v && v !== '—') ? v : '';
+                    const safeSid = String(s.id).replace(/[^a-zA-Z0-9_-]/g, '_');
                     return `<div class="report-card">
                         <h4>${esc(s.name)}</h4>
                         <div class="muted">${p ? p.avg.toFixed(1) + '% · ' + p.grade : 'No complete scores'}</div>
                         <div style="margin-top:8px;">${badgeHtml}</div>
-                        <div class="actions">
-                            <button class="btn btn-ghost btn-sm" onclick="openRemarks('${s.id}')">Remarks</button>
+                        <div class="inline-remarks" style="margin-top:10px;display:flex;flex-direction:column;gap:6px;">
+                            <input id="qr-conduct-${safeSid}" value="${esc(valOrEmpty(rd.conduct))}" placeholder="Conduct" style="width:100%;padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px;">
+                            <input id="qr-interest-${safeSid}" value="${esc(valOrEmpty(rd.interest))}" placeholder="Interest" style="width:100%;padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px;">
+                            <input id="qr-teach-${safeSid}" value="${esc(valOrEmpty(rd.teacherRemarks))}" placeholder="Teacher's Remarks" style="width:100%;padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px;">
+                            <input id="qr-head-${safeSid}" value="${esc(valOrEmpty(rd.headRemarks))}" placeholder="Headteacher's Remarks" style="width:100%;padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px;">
+                        </div>
+                        <div class="actions" style="margin-top:8px;">
+                            <button class="btn btn-primary btn-sm" onclick="saveInlineRemarks('${s.id}')"><i class="fas fa-save"></i> Save</button>
+                            <button class="btn btn-ghost btn-sm" onclick="openRemarks('${s.id}')">More</button>
                             <button class="btn btn-ghost btn-sm" onclick="previewReport('${s.id}')"><i class="fas fa-eye"></i> Preview</button>
                             ${ok ? `<button class="btn btn-ok btn-sm" onclick="downloadReport('${s.id}')"><i class="fas fa-download"></i> Download</button>` : '<span class="badge wait" style="font-size:0.72rem;"><i class="fas fa-lock"></i> Awaiting admin</span>'}
                         </div>
@@ -2329,6 +2339,41 @@ function renderReports() {
                 }).join('') || '<div class="empty">Add students first.</div>'}
             </div>
         </div>`;
+}
+
+
+function saveInlineRemarks(id) {
+    const sid = String(id);
+    const safeSid = sid.replace(/[^a-zA-Z0-9_-]/g, '_');
+    if (!studentReportDetails || typeof studentReportDetails !== 'object' || Array.isArray(studentReportDetails)) {
+        studentReportDetails = {};
+    }
+    const existing = studentReportDetails[sid] || studentReportDetails[id] || {};
+    const conduct = (document.getElementById('qr-conduct-' + safeSid)?.value || '').trim();
+    const interest = (document.getElementById('qr-interest-' + safeSid)?.value || '').trim();
+    const teach = (document.getElementById('qr-teach-' + safeSid)?.value || '').trim();
+    const head = (document.getElementById('qr-head-' + safeSid)?.value || '').trim();
+
+    const payload = {
+        ...existing,
+        attendance: (typeof Attendance !== 'undefined' && Attendance.label(id)) || existing.attendance || '',
+        conduct,
+        interest,
+        teacherRemarks: teach,
+        teacherRemark: teach,
+        headRemarks: head,
+        headRemark: head,
+        updatedAt: new Date().toISOString()
+    };
+
+    studentReportDetails[sid] = payload;
+    if (!isNaN(Number(id))) studentReportDetails[Number(id)] = payload;
+    persistDetails();
+    toast('Remarks saved.', 'ok');
+    if (currentPreviewReportStudentId === sid && typeof buildUnifiedReportHTML === 'function') {
+        const body = document.getElementById('previewBody');
+        if (body) body.innerHTML = buildUnifiedReportHTML(sid);
+    }
 }
 
 function generateClassReports() {
