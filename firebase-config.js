@@ -968,6 +968,13 @@ async function getCollection(collectionName) {
         const snap = await db.collection(collectionName).get();
         const data = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         if (data.length > 0) {
+            const isObjCol = ['scores', 'schoolInfo', 'schoolSettings', 'parentContacts', 'studentReportDetails', 'attendanceMarks', 'attendanceSettings'].includes(collectionName);
+            if (isObjCol) {
+                const obj = {};
+                data.forEach(item => { if (item && item.id) obj[item.id] = item; });
+                localStorage.setItem(collectionName, JSON.stringify(obj));
+                return obj;
+            }
             localStorage.setItem(collectionName, JSON.stringify(data));
             return data;
         } else {
@@ -1234,6 +1241,28 @@ async function syncSaveCollection(collectionName, data) {
             }
         } catch (e) {
             console.warn(`Firestore batch sync error for ${collectionName}:`, e);
+        }
+    } else if (isFirebaseActive && db && data && typeof data === 'object' && !Array.isArray(data)) {
+        try {
+            const keys = Object.keys(data);
+            if (keys.length > 0) {
+                const batch = db.batch();
+                let count = 0;
+                for (const k of keys) {
+                    const val = data[k];
+                    if (val && typeof val === 'object') {
+                        const docId = String(k).replace(/\//g, '_');
+                        batch.set(db.collection(collectionName).doc(docId), { ...val, id: docId }, { merge: true });
+                        count++;
+                        if (count >= 400) break;
+                    }
+                }
+                if (count > 0) {
+                    batch.commit().catch(err => console.warn(`Batch object sync error for ${collectionName}:`, err));
+                }
+            }
+        } catch (e) {
+            console.warn(`Firestore object batch sync error for ${collectionName}:`, e);
         }
     }
 
