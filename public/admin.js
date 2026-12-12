@@ -8534,3 +8534,23 @@ async function renderAdminTeacherSchedule() {
 }
 
 
+
+
+function removeSettingsSignature() {
+    if (!adminState.settings) adminState.settings = {};
+    adminState.settings.signature = null;
+    adminState.settings.headTeacherSignature = null;
+    const si = JSON.parse(localStorage.getItem('schoolInfo') || '{}');
+    si.signature = null;
+    si.headTeacherSignature = null;
+    localStorage.setItem('schoolInfo', JSON.stringify(si));
+    if (typeof syncSaveCollection === 'function') {
+        syncSaveCollection('schoolSettings', adminState.settings);
+        syncSaveCollection('schoolInfo', si);
+    }
+    const prev = document.getElementById('settingsSignaturePreview');
+    if (prev) prev.innerHTML = '<i class="fas fa-signature"></i><span>Click to upload signature</span>';
+    const inp = document.getElementById('settingsSignatureFile');
+    if (inp) inp.value = '';
+    if (typeof showToast === 'function') showToast('Headteacher signature removed.', 'success');
+}
