@@ -454,7 +454,15 @@
 
     function flushReportDetails() {
         if (!detailsCache) return;
-        saveJSON('studentReportDetails', detailsCache);
+        const latest = loadJSON('studentReportDetails', {}) || {};
+        const safeLatest = (latest && typeof latest === 'object' && !Array.isArray(latest)) ? latest : {};
+        Object.keys(detailsCache).forEach(k => {
+            if (!safeLatest[k] || typeof safeLatest[k] !== 'object') safeLatest[k] = {};
+            if (detailsCache[k] && detailsCache[k].attendance !== undefined) {
+                safeLatest[k].attendance = detailsCache[k].attendance;
+            }
+        });
+        saveJSON('studentReportDetails', safeLatest);
         detailsCache = null;
     }
 
