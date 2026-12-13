@@ -2480,7 +2480,8 @@ function getEffectiveStudentReportDetails(id) {
         promoText = promotionStatus || '—';
     }
     
-    const attText = (typeof Attendance !== 'undefined' && Attendance.label(s ? s.id : id)) || d.attendance || '—';
+    const _attLbl = (typeof Attendance !== 'undefined') ? Attendance.label(s ? s.id : id) : '';
+    const attText = (_attLbl && _attLbl !== '—') ? _attLbl : (d.attendance || '—');
 
     return {
         ...d,
