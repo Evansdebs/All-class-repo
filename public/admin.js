@@ -4773,18 +4773,28 @@ function openAdminBulkDownloadModal() {
     if (!modal) { showToast('Bulk download modal not found.', 'error'); return; }
 
     // Populate class selector
-    const sel = document.getElementById('bulkDownloadClassSelect');
+    const sel = document.getElementById('abdm-class');
     if (sel) {
         sel.innerHTML = '<option value="">-- All Classes --</option>' +
-            adminState.classes.filter(c => c.status !== 'inactive')
+            (adminState.classes || []).filter(c => c.status !== 'inactive')
                 .map(c => `<option value="${escHtml(c.id)}">${escHtml(c.name)}</option>`).join('');
+    }
+    const yrSel = document.getElementById('abdm-year');
+    if (yrSel) {
+        yrSel.innerHTML = '<option value="">-- All Years --</option>' +
+            (adminState.academicYears || []).map(y => `<option value="${escHtml(y.id)}" ${y.isActive ? 'selected' : ''}>${escHtml(y.name || y.id)}</option>`).join('');
+    }
+    const tmSel = document.getElementById('abdm-term');
+    if (tmSel) {
+        tmSel.innerHTML = '<option value="">-- All Terms --</option>' +
+            (adminState.terms || []).map(t => `<option value="${escHtml(t.id)}" ${t.isActive ? 'selected' : ''}>${escHtml(t.name || t.id)}</option>`).join('');
     }
     modal.style.display = 'flex';
 }
 
 async function executeAdminBulkDownload() {
-    const classFilter = document.getElementById('bulkDownloadClassSelect')?.value || '';
-    const statusFilter = document.getElementById('bulkDownloadStatusSelect')?.value || 'approved';
+    const classFilter = document.getElementById('abdm-class')?.value || '';
+    const statusFilter = 'approved';
 
     const showToastMsg = (msg, type) => showToast(msg, type);
     showToastMsg('Preparing bulk download...', 'info');
