@@ -3295,7 +3295,7 @@ function renderResultsTable() {
     // Populate subject filter dropdown if present
     const subjectFilterEl = document.getElementById('resultsFilterSubject');
     if (subjectFilterEl && subjectFilterEl.options.length <= 1) {
-        const allSubs = [...new Set(adminState.results.map(r => resolveSubject(r.subjectName || r.subjectId)).filter(Boolean))];
+        const allSubs = [...new Set((adminState.subjects || []).filter(s => String(s.status || 'active').toLowerCase() !== 'inactive').map(s => s.name || s).filter(Boolean))];
         allSubs.forEach(sub => {
             const opt = document.createElement('option');
             opt.value = sub;
