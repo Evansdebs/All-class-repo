@@ -2370,6 +2370,7 @@ function saveInlineRemarks(id) {
     if (!isNaN(Number(id))) studentReportDetails[Number(id)] = payload;
     persistDetails();
     toast('Remarks saved.', 'ok');
+    renderReports();
     if (currentPreviewReportStudentId === sid && typeof buildUnifiedReportHTML === 'function') {
         const body = document.getElementById('previewBody');
         if (body) body.innerHTML = buildUnifiedReportHTML(sid);
@@ -3149,6 +3150,7 @@ function buildUnifiedReportHTML(id) {
         </div>
 
         <div class="report-meta-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));gap:8px;background:#f8fafc;padding:12px 14px;border-radius:8px;margin-bottom:14px;font-size:12px;border:1px solid #e2e8f0;">
+            <div><span style="color:#64748b;font-size:10.5px;display:block;font-weight:600;text-transform:uppercase;">DEPARTMENT</span><strong style="color:#0f172a;font-size:13px;">${esc(getDepartmentForClass(className))}</strong></div>
             <div><span style="color:#64748b;font-size:10.5px;display:block;font-weight:600;">NAME OF LEARNER</span><strong>${esc(s.name)}</strong></div>
             <div><span style="color:#64748b;font-size:10.5px;display:block;font-weight:600;">CLASS</span><strong>${esc(className)}</strong></div>
             ${showPosition ? `<div><span style="color:#64748b;font-size:10.5px;display:block;font-weight:600;">CLASS POSITION</span><strong style="color:${primaryDark};font-size:13.5px;">${esc(positionText)}</strong></div>` : ''}
