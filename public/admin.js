@@ -3466,7 +3466,9 @@ function saveEditedResult() {
             grade: gradeVal,
             remark: remarkVal
         };
-        localStorage.setItem('scores', JSON.stringify(scoresBag));
+        adminState.scores = scoresBag;
+    localStorage.setItem('scores', JSON.stringify(scoresBag));
+    if (typeof syncSaveCollection === 'function') syncSaveCollection('scores', scoresBag);
     }
     persistResults();
 
