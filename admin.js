@@ -4646,7 +4646,7 @@ function viewReport(id) {
                     <div style="border-top:1px solid #94a3b8;padding-top:3px;font-size:10.5px;color:#94a3b8;">Signature</div>
                 </div>
                 <div style="flex:1;min-width:140px;text-align:right;" class="report-ht-sig-block">
-                    <div><strong>Headteacher:</strong> ${escHtml(htName || '—')}</div>
+                    <div><strong>Administrator:</strong> ${escHtml(htName || '—')}</div>
                     ${htSignature ? `<div style="height:28px;margin-top:2px;display:flex;justify-content:flex-end;align-items:flex-end;"><img src="${htSignature}" style="max-height:26px;max-width:140px;object-fit:contain;" alt="Headteacher Signature" crossorigin="anonymous"></div>` : '<div style="height:24px;margin-top:4px;"></div>'}
                     <div style="border-top:1px solid #94a3b8;padding-top:3px;font-size:10.5px;color:#94a3b8;">Signature</div>
                 </div>
