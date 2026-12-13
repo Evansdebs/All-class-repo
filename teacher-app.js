@@ -2327,7 +2327,7 @@ function renderReports() {
                             <input id="qr-conduct-${safeSid}" value="${esc(valOrEmpty(rd.conduct))}" placeholder="Conduct" style="width:100%;padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px;">
                             <input id="qr-interest-${safeSid}" value="${esc(valOrEmpty(rd.interest))}" placeholder="Interest" style="width:100%;padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px;">
                             <input id="qr-teach-${safeSid}" value="${esc(valOrEmpty(rd.teacherRemarks))}" placeholder="Teacher's Remarks" style="width:100%;padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px;">
-                            <input id="qr-head-${safeSid}" value="${esc(valOrEmpty(rd.headRemarks))}" placeholder="Administrator's Remarks" style="width:100%;padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px;">
+                            <input id="qr-head-${safeSid}" value="${esc(valOrEmpty(rd.headRemarks))}" placeholder="Headteacher's Remarks" style="width:100%;padding:5px 8px;font-size:12px;border:1px solid var(--line);border-radius:6px;">
                         </div>
                         <div class="actions" style="margin-top:8px;">
                             <button class="btn btn-primary btn-sm" onclick="saveInlineRemarks('${s.id}')"><i class="fas fa-save"></i> Save</button>
@@ -2609,7 +2609,7 @@ function openRemarks(id) {
 
         <!-- Headteacher's Remarks Field -->
         <div class="field" style="margin-bottom:16px;">
-            <label style="font-weight:600;display:block;margin-bottom:5px;">Administrator's Remarks</label>
+            <label style="font-weight:600;display:block;margin-bottom:5px;">Headteacher's Remarks</label>
             <input id="rmHead" value="${esc(rawD.headRemarks || rawD.headRemark || rawD.headteacherRemark || rawD.headteacherRemarks || '')}" placeholder="e.g. Commendable performance, keep it up">
         </div>
 
@@ -3220,7 +3220,7 @@ function buildUnifiedReportHTML(id) {
             <div style="background:#f8fafc;padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0;">
                 ${showPromotion ? `<div style="margin-bottom:6px;"><span style="color:#64748b;font-weight:600;">Promoted to / In:</span> <strong>${esc(d.promoText)}</strong></div>` : ''}
                 ${showTeacherRemark ? `<div style="margin-bottom:6px;"><span style="color:#64748b;font-weight:600;">Teacher's Remarks &amp; Recommendations:</span> <em style="color:#1e293b;font-weight:500;">${esc(d.teacherRemarks)}</em></div>` : ''}
-                ${fieldToggles.showHeadteacherRemark !== false ? `<div><span style="color:#64748b;font-weight:600;">Administrator's Remarks:</span> <em style="color:#1e293b;font-weight:500;">${esc(d.headRemarks)}</em></div>` : ''}
+                ${fieldToggles.showHeadteacherRemark !== false ? `<div><span style="color:#64748b;font-weight:600;">Headteacher's Remarks:</span> <em style="color:#1e293b;font-weight:500;">${esc(d.headRemarks)}</em></div>` : ''}
             </div>
         </div>
 

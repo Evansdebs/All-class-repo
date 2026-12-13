@@ -4635,7 +4635,7 @@ function viewReport(id) {
                 <div style="background:#f8fafc;padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0;">
                     ${showPromotion ? `<div style="margin-bottom:6px;"><span style="color:#64748b;font-weight:600;">Promoted to / In:</span> <strong>${escHtml(d.promoText)}</strong></div>` : ''}
                     ${showTeacherRemark ? `<div style="margin-bottom:6px;"><span style="color:#64748b;font-weight:600;">Teacher's Remarks & Recommendations:</span> <em style="color:#1e293b;font-weight:500;">${escHtml(d.teacherRemarks)}</em></div>` : ''}
-                    ${fieldToggles.showHeadteacherRemark !== false ? `<div><span style="color:#64748b;font-weight:600;">Administrator's Remarks:</span> <em style="color:#1e293b;font-weight:500;">${escHtml(d.headRemarks)}</em></div>` : ''}
+                    ${fieldToggles.showHeadteacherRemark !== false ? `<div><span style="color:#64748b;font-weight:600;">Headteacher's Remarks:</span> <em style="color:#1e293b;font-weight:500;">${escHtml(d.headRemarks)}</em></div>` : ''}
                 </div>
             </div>
 
