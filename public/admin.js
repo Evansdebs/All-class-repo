@@ -4001,7 +4001,7 @@ function buildReportPDFBlob(data) {
     doc.line(margin, y, W - margin, y); y += 5;
     doc.setFontSize(9);
     doc.text(`Class Teacher: ${data.classTeacherName || '________________'}`, margin, y);
-    doc.text(`Headteacher: ${data.headTeacher || '________________'}`, W / 2, y);
+    doc.text(`Headteachers: ${data.headTeacher || '________________'}`, W / 2, y);
 
     return doc.output('arraybuffer');
 }
