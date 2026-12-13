@@ -4548,8 +4548,8 @@ function viewReport(id) {
     const showTeacherRemark = fieldToggles.showClassTeacherRemark !== false;
 
     const logoEl = (showLogo && logoSrc)
-        ? `<img src="${logoSrc}" class="report-school-logo" style="width:70px;height:70px;max-width:70px;max-height:70px;object-fit:contain;border-radius:8px;" alt="Logo" crossorigin="anonymous">`
-        : (showLogo ? `<div class="report-school-logo-placeholder" style="width:70px;height:70px;border:2px dashed #cbd5e1;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:11px;text-align:center;">No Logo</div>` : '');
+        ? `<img src="${logoSrc}" class="report-school-logo" style="width:96px;height:96px;max-width:96px;max-height:96px;object-fit:contain;border-radius:8px;" alt="Logo" crossorigin="anonymous">`
+        : (showLogo ? `<div class="report-school-logo-placeholder" style="width:96px;height:96px;border:2px dashed #cbd5e1;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:11px;text-align:center;">No Logo</div>` : '');
 
     // JHS Aggregate
     let jhsAggregateHTML = '';

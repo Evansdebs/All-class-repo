@@ -3034,8 +3034,8 @@ function buildUnifiedReportHTML(id) {
     const primaryDark = (typeof adjustColorBrightness === 'function') ? adjustColorBrightness(primaryColor, -15) : '#4338ca';
 
     const logoEl = (showLogo && logo)
-        ? `<img src="${logo}" class="report-school-logo" style="width:70px;height:70px;max-width:70px;max-height:70px;object-fit:contain;border-radius:8px;" alt="Logo" crossorigin="anonymous">`
-        : (showLogo ? `<div class="report-school-logo-placeholder" style="width:70px;height:70px;border:2px dashed #cbd5e1;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:11px;text-align:center;">No Logo</div>` : '');
+        ? `<img src="${logo}" class="report-school-logo" style="width:96px;height:96px;max-width:96px;max-height:96px;object-fit:contain;border-radius:8px;" alt="Logo" crossorigin="anonymous">`
+        : (showLogo ? `<div class="report-school-logo-placeholder" style="width:96px;height:96px;border:2px dashed #cbd5e1;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:11px;text-align:center;">No Logo</div>` : '');
 
     const scale = typeof gradeScale === 'function' ? gradeScale(className) : DEFAULT_GRADES;
     const jhsKeywords = ['basic 7','basic 8','basic 9','jhs 1','jhs 2','jhs 3','jhs'];
