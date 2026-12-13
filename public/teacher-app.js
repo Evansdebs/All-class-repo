@@ -2370,7 +2370,6 @@ function saveInlineRemarks(id) {
     if (!isNaN(Number(id))) studentReportDetails[Number(id)] = payload;
     persistDetails();
     toast('Remarks saved.', 'ok');
-    renderReports();
     if (currentPreviewReportStudentId === sid && typeof buildUnifiedReportHTML === 'function') {
         const body = document.getElementById('previewBody');
         if (body) body.innerHTML = buildUnifiedReportHTML(sid);

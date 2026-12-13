@@ -4061,7 +4061,7 @@ function getAdminStudentReportDetails(studentId, s) {
     
     return {
         ...d,
-        attendance: (typeof Attendance !== 'undefined' && Attendance.label(studentId)) || d.attendance || '—',
+        attendance: ((typeof Attendance !== 'undefined' && Attendance.label(studentId) && Attendance.label(studentId) !== '—') ? Attendance.label(studentId) : '') || d.attendance || '—',
         conduct: conduct || '—',
         interest: interest || '—',
         teacherRemarks: teacherRemarks || '—',
@@ -8545,6 +8545,7 @@ function removeSettingsSignature() {
     si.signature = null;
     si.headTeacherSignature = null;
     localStorage.setItem('schoolInfo', JSON.stringify(si));
+    localStorage.setItem('schoolSettings', JSON.stringify(adminState.settings));
     if (typeof syncSaveCollection === 'function') {
         syncSaveCollection('schoolSettings', adminState.settings);
         syncSaveCollection('schoolInfo', si);
