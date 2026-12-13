@@ -449,7 +449,7 @@ function classTeacherSignatureSrc(className) {
         );
     }
     if (t) {
-        const sig = t.signature || t.teacherSignature || t.signatureData || localStorage.getItem('teacherSignature_' + t.id) || (t.userId ? localStorage.getItem('teacherSignature_' + t.userId) : null);
+        const sig = localStorage.getItem('teacherSignature_' + t.id) || t.signature || t.teacherSignature || t.signatureData || (t.userId ? localStorage.getItem('teacherSignature_' + t.userId) : null);
         if (sig) return sig;
     }
     const cur = currentTeacherRecord();
@@ -3219,7 +3219,7 @@ function buildUnifiedReportHTML(id) {
             </div>
             <div style="background:#f8fafc;padding:10px 12px;border-radius:8px;border:1px solid #e2e8f0;">
                 ${showPromotion ? `<div style="margin-bottom:6px;"><span style="color:#64748b;font-weight:600;">Promoted to / In:</span> <strong>${esc(d.promoText)}</strong></div>` : ''}
-                ${showTeacherRemark ? `<div style="margin-bottom:6px;"><span style="color:#64748b;font-weight:600;">Teacher's Remarks:</span> <em style="color:#1e293b;font-weight:500;">${esc(d.teacherRemarks)}</em></div>` : ''}
+                ${showTeacherRemark ? `<div style="margin-bottom:6px;"><span style="color:#64748b;font-weight:600;">Teacher's Remarks &amp; Recommendations:</span> <em style="color:#1e293b;font-weight:500;">${esc(d.teacherRemarks)}</em></div>` : ''}
                 ${fieldToggles.showHeadteacherRemark !== false ? `<div><span style="color:#64748b;font-weight:600;">Headteacher's Remarks:</span> <em style="color:#1e293b;font-weight:500;">${esc(d.headRemarks)}</em></div>` : ''}
             </div>
         </div>
