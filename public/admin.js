@@ -3240,7 +3240,20 @@ function renderResultsTable() {
     const subjectF = document.getElementById('resultsFilterSubject')?.value || '';
     const search   = (document.getElementById('resultsFilterSearch')?.value || '').toLowerCase();
 
-    let data = adminState.results;
+    const dedupMap = new Map();
+    (adminState.results || []).forEach(r => {
+        if (!r) return;
+        const subKey = (typeof resolveSubject === 'function' ? (resolveSubject(r.subjectName || r.subjectId) || r.subjectName || r.subjectId || '') : (r.subjectName || r.subjectId || '')).toString().toLowerCase().trim();
+        const key = String(r.studentId || '') + '|' + subKey;
+        const prev = dedupMap.get(key);
+        if (!prev) { dedupMap.set(key, r); return; }
+        const hasBoth = (x) => x.classScore !== '' && x.classScore != null && x.examScore !== '' && x.examScore != null;
+        if (hasBoth(r) && !hasBoth(prev)) { dedupMap.set(key, r); return; }
+        if (hasBoth(r) === hasBoth(prev) && String(r.updatedAt || r.submittedAt || '') > String(prev.updatedAt || prev.submittedAt || '')) {
+            dedupMap.set(key, r);
+        }
+    });
+    let data = Array.from(dedupMap.values());
     if (yearF) {
         const yObj = adminState.academicYears.find(y => y.id === yearF || y.name === yearF);
         const matchYearIds = [yearF, yObj?.id, yObj?.name].filter(Boolean);
