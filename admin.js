@@ -3047,7 +3047,9 @@ function syncScoresIntoResults() {
         const activeTerm = adminState.terms.find(t => t.isActive) || { id: '1' };
 
         function processScoreEntry(studentId, cId, resolvedSubName, resolvedSubId, se) {
-            if (!se || (se.classScore === '' && se.examScore === '' && (se.totalScore == null || se.totalScore === ''))) return;
+            if (['id', 'assessments', 'updatedAt', 'createdAt'].includes(String(studentId))) return;
+            if (!se || typeof se !== 'object' || Array.isArray(se)) return;
+            if (se.classScore === '' && se.examScore === '' && (se.totalScore == null || se.totalScore === '')) return;
 
             const student = adminState.students.find(s => String(s.id) === String(studentId) || (s.admissionNo && String(s.admissionNo) === String(studentId)));
             if (!cId && student?.class) cId = student.class;
@@ -3243,6 +3245,7 @@ function renderResultsTable() {
     const dedupMap = new Map();
     (adminState.results || []).forEach(r => {
         if (!r) return;
+        if (['id', 'assessments', 'updatedAt', 'createdAt'].includes(String(r.studentId || ''))) return;
         const subKey = (typeof resolveSubject === 'function' ? (resolveSubject(r.subjectName || r.subjectId) || r.subjectName || r.subjectId || '') : (r.subjectName || r.subjectId || '')).toString().toLowerCase().trim();
         const key = String(r.studentId || '') + '|' + subKey;
         const prev = dedupMap.get(key);
