@@ -4219,7 +4219,32 @@ async function bulkDownloadSelectedReports() {
                 showPosition, position: posText
             };
 
-            const pdfBuffer = buildReportPDFBlob(pdfData);
+            let pdfBuffer = null;
+            if (typeof html2canvas !== 'undefined' && (window.jspdf?.jsPDF || window.jsPDF)) {
+                try {
+                    const prevBody = document.getElementById('adminPreviewReportBody');
+                    const prevModal = document.getElementById('adminPreviewReportModal');
+                    const wasOpen = prevModal && prevModal.style.display !== 'none';
+                    viewReport(r.id);
+                    if (prevModal && !wasOpen) prevModal.style.display = 'none';
+                    if (prevBody && prevBody.innerHTML.trim()) {
+                        const tmp = document.createElement('div');
+                        tmp.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#fff;padding:16px;';
+                        tmp.innerHTML = prevBody.innerHTML;
+                        document.body.appendChild(tmp);
+                        const canvas = await html2canvas(tmp, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+                        document.body.removeChild(tmp);
+                        const imgData = canvas.toDataURL('image/png');
+                        const JsPDFCtor = window.jspdf?.jsPDF || window.jsPDF;
+                        const pdf = new JsPDFCtor({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+                        const pw = pdf.internal.pageSize.getWidth();
+                        const ph = (canvas.height * pw) / canvas.width;
+                        pdf.addImage(imgData, 'PNG', 0, 0, pw, Math.min(ph, pdf.internal.pageSize.getHeight()));
+                        pdfBuffer = pdf.output('arraybuffer');
+                    }
+                } catch (_err) { pdfBuffer = null; }
+            }
+            if (!pdfBuffer) pdfBuffer = buildReportPDFBlob(pdfData);
             const safeName = student.name.replace(/[^a-zA-Z0-9]/g, '_');
             if (pdfBuffer) {
                 zip.file(`${safeName}_Report.pdf`, pdfBuffer);
